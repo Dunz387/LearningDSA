@@ -1,0 +1,802 @@
+/* Interactive algorithm visualizer panel */
+.demo-panel {
+  margin: 24px 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  scroll-margin-top: 72px;
+}
+
+.demo-topbar {
+  padding: 12px 16px;
+  background: var(--chrome-bg);
+  border-bottom: 1px solid var(--border-strong);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.demo-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.demo-title {
+  font-weight: 600;
+  font-size: 0.94rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.demo-view-toggle {
+  display: inline-flex;
+  padding: 2px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  gap: 2px;
+}
+
+.view-mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 4px;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.view-mode-btn:hover {
+  color: var(--text);
+}
+
+.view-mode-btn.active {
+  background: var(--primary-solid);
+  color: #ffffff;
+}
+
+.demo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.demo-controls-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--border-strong);
+  margin: 0 2px;
+}
+
+.speed-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  margin-left: 4px;
+}
+
+.speed-label {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text-subtle);
+  padding: 0 4px;
+}
+
+.speed-pill {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  padding: 4px 6px;
+  border-radius: 4px;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.speed-pill:hover {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.speed-pill.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.demo-input-bar {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-alt);
+}
+
+.demo-input-bar label {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.demo-input-field {
+  flex: 1;
+  min-width: 220px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+}
+
+.demo-input-error {
+  color: var(--danger);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.demo-stage-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  border-bottom: 1px solid var(--border);
+}
+
+.demo-timeline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.timeline-label {
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--text-subtle);
+  white-space: nowrap;
+}
+
+.timeline-track-wrap {
+  position: relative;
+  flex: 1;
+  height: 24px;
+  display: flex;
+  align-items: center;
+}
+
+.timeline-track {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  border-radius: 4px;
+  background: var(--border-strong);
+  overflow: hidden;
+}
+
+.timeline-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--primary);
+  border-radius: 4px;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 120ms linear;
+}
+
+.timeline-ticks {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 12px;
+  pointer-events: none;
+}
+
+.timeline-tick {
+  position: absolute;
+  top: 50%;
+  width: 4px;
+  height: 8px;
+  border-radius: 2px;
+  transform: translate(-50%, -50%);
+  background: var(--primary);
+  opacity: 0.85;
+}
+
+.timeline-tick.tick-swap { background: var(--viz-swap); }
+.timeline-tick.tick-visit { background: var(--viz-done); }
+.timeline-tick.tick-action { background: var(--primary); }
+.timeline-tick.tick-error { background: var(--danger); }
+.timeline-tick.tick-done { background: var(--accent); }
+
+.timeline-scrubber {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.timeline-step-badge {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  min-width: 48px;
+  text-align: right;
+}
+
+.demo-kbd-hint {
+  margin-top: 8px;
+  font-size: 0.74rem;
+  color: var(--text-subtle);
+}
+
+.demo-kbd-hint code {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 0.72rem;
+}
+
+.demo-canvas-pane {
+  padding: 16px;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 292px;
+}
+
+.demo-svg {
+  width: 100%;
+  height: auto;
+  min-height: 232px;
+  display: block;
+}
+
+.demo-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+  border: 1px solid var(--border-strong);
+}
+
+.demo-code-pane {
+  background: var(--code-bg);
+  color: var(--code-text);
+  max-height: 332px;
+  overflow-y: auto;
+}
+
+.demo-code-pane .code-card {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+}
+
+.demo-status-bar {
+  padding: 12px 16px;
+  background: var(--chrome-bg);
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.demo-message-box {
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.demo-step-counter {
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+  margin-bottom: 4px;
+}
+
+.demo-metrics-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.demo-counters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.counter-pill {
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 0.76rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  font-family: var(--font-mono);
+}
+
+.demo-vars-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.var-chip {
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+}
+
+@media (max-width: 820px) {
+  .demo-stage-grid,
+  .demo-status-bar {
+    grid-template-columns: 1fr;
+  }
+  .demo-canvas-pane {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+/* =========================================================
+   SVG Algorithm Step Animations
+   ========================================================= */
+@keyframes stackPushIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-44px);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes stackPopOut {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-46px);
+  }
+}
+
+@keyframes queueEnqIn {
+  0% {
+    opacity: 0;
+    transform: translateX(54px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes queueDeqOut {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-58px);
+  }
+}
+
+@keyframes queueShiftLeft {
+  0% {
+    transform: translateX(var(--shift-x, 56px));
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes errorShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+@keyframes barSwapArcA {
+  0% {
+    transform: translate(var(--dx, 0px), 0px);
+  }
+  50% {
+    transform: translate(calc(var(--dx, 0px) * 0.5), -20px);
+  }
+  100% {
+    transform: translate(0px, 0px);
+  }
+}
+
+@keyframes barSwapArcB {
+  0% {
+    transform: translate(var(--dx, 0px), 0px);
+  }
+  50% {
+    transform: translate(calc(var(--dx, 0px) * 0.5), 14px);
+  }
+  100% {
+    transform: translate(0px, 0px);
+  }
+}
+
+@keyframes swapArcFade {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes barLockPop {
+  0% {
+    transform: scaleY(1);
+  }
+  45% {
+    transform: scaleY(1.07);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes pointerBounce {
+  0% {
+    transform: translateY(-6px);
+    opacity: 0.6;
+  }
+  60% {
+    transform: translateY(2px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes edgeDraw {
+  0% {
+    stroke-dashoffset: var(--edge-len, 160);
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes probeDotMove {
+  0% {
+    opacity: 0.95;
+    transform: translate(0px, 0px) scale(1);
+  }
+  80% {
+    opacity: 0.95;
+    transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(0.7);
+  }
+}
+
+@keyframes nodePulseRing {
+  0% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+}
+
+@keyframes frontierEnter {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes rowFlash {
+  0% {
+    fill: var(--viz-compare-fill);
+  }
+  100% {
+    fill: var(--primary-soft);
+  }
+}
+
+@keyframes stepMsgFade {
+  0% {
+    opacity: 0.35;
+    transform: translateY(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.anim-stack-push {
+  animation: stackPushIn var(--anim-ms, 420ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-stack-pop-out {
+  animation: stackPopOut var(--anim-ms, 420ms) cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.anim-queue-enq {
+  animation: queueEnqIn var(--anim-ms, 420ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-queue-deq-out {
+  animation: queueDeqOut var(--anim-ms, 420ms) cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.anim-queue-shift-left {
+  animation: queueShiftLeft var(--anim-ms, 420ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-error-shake {
+  animation: errorShake var(--anim-ms, 420ms) ease-in-out both;
+}
+
+.anim-bar-swap-a {
+  animation: barSwapArcA var(--anim-ms, 420ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-bar-swap-b {
+  animation: barSwapArcB var(--anim-ms, 420ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-swap-arc {
+  animation: swapArcFade var(--anim-ms, 420ms) ease-out both;
+}
+
+.anim-bar-lock {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: barLockPop var(--anim-ms, 420ms) ease-out both;
+}
+
+.anim-pointer-bounce {
+  animation: pointerBounce calc(var(--anim-ms, 420ms) * 0.75) ease-out both;
+}
+
+.anim-edge-draw {
+  stroke-dasharray: var(--edge-len, 160);
+  animation: edgeDraw var(--anim-ms, 420ms) ease-out both;
+}
+
+.anim-probe-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: probeDotMove var(--anim-ms, 420ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.anim-pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nodePulseRing calc(var(--anim-ms, 420ms) * 1.1) ease-out forwards;
+}
+
+.anim-frontier-enter {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: frontierEnter calc(var(--anim-ms, 420ms) * 0.8) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-row-flash {
+  animation: rowFlash var(--anim-ms, 420ms) ease-out;
+}
+
+.anim-step-msg {
+  animation: stepMsgFade 180ms ease-out;
+}
+
+/* Persistent keyed SVG element transitions */
+.svg-glide {
+  transition:
+    transform var(--anim-ms, 420ms) cubic-bezier(0.22, 1, 0.36, 1),
+    opacity calc(var(--anim-ms, 420ms) * 0.7) ease-out;
+}
+
+.svg-node-box {
+  transition: fill 0.2s ease, stroke 0.2s ease;
+}
+
+.graph-node-clickable {
+  cursor: pointer;
+}
+
+.graph-node-clickable:hover circle.graph-node-core {
+  filter: brightness(0.96);
+}
+
+@keyframes bounceBack {
+  0% {
+    opacity: 0.95;
+    transform: translate(0px, 0px) scale(1);
+  }
+  45% {
+    opacity: 1;
+    transform: translate(calc(var(--tx, 0px) * 0.55), calc(var(--ty, 0px) * 0.55)) scale(1.1);
+  }
+  100% {
+    opacity: 0.15;
+    transform: translate(0px, 0px) scale(0.8);
+  }
+}
+
+@keyframes backtrackArrowDraw {
+  0% {
+    stroke-dashoffset: var(--edge-len, 140);
+    opacity: 0.4;
+  }
+  65% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.85;
+  }
+}
+
+@keyframes waveRingExpand {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.25);
+  }
+}
+
+@keyframes badgePop {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.86);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.anim-bounce-back {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bounceBack var(--anim-ms, 420ms) cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.anim-backtrack-arrow {
+  stroke-dasharray: 6 4;
+  animation: backtrackArrowDraw var(--anim-ms, 420ms) ease-out both;
+}
+
+.anim-path-draw {
+  stroke-dasharray: var(--edge-len, 160);
+  animation: edgeDraw 420ms ease-out both;
+}
+
+.anim-wave-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: waveRingExpand calc(var(--anim-ms, 420ms) * 1.25) ease-out forwards;
+}
+
+.anim-badge-pop {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: badgePop calc(var(--anim-ms, 420ms) * 0.75) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svg-glide,
+  .svg-node-box,
+  .timeline-fill {
+    transition: none !important;
+  }
+  .anim-stack-push,
+  .anim-stack-pop-out,
+  .anim-queue-enq,
+  .anim-queue-deq-out,
+  .anim-queue-shift-left,
+  .anim-error-shake,
+  .anim-bar-swap-a,
+  .anim-bar-swap-b,
+  .anim-swap-arc,
+  .anim-bar-lock,
+  .anim-pointer-bounce,
+  .anim-edge-draw,
+  .anim-probe-dot,
+  .anim-pulse-ring,
+  .anim-frontier-enter,
+  .anim-row-flash,
+  .anim-step-msg,
+  .anim-bounce-back,
+  .anim-backtrack-arrow,
+  .anim-path-draw,
+  .anim-wave-ring,
+  .anim-badge-pop {
+    animation: none !important;
+  }
+}
